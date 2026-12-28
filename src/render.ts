@@ -1,4 +1,5 @@
 import { stages, type Pipeline } from './algorithms'
+import { adjustInk } from './algorithms/tone'
 import type { Art } from './algorithms/types'
 
 export function render(canvas: HTMLCanvasElement, art: Art, pipeline: Pipeline,
@@ -9,7 +10,9 @@ export function render(canvas: HTMLCanvasElement, art: Art, pipeline: Pipeline,
   const grid = { ...art, dx: spacing * 100, dy: leading * 100 }
   const analyzed = stages.analysis[analysis.name].run(grid, analysis.params)
   const placed = analyzed.map(g => ({ ...g, ...stages.layout[layout.name].run(g, grid, layout.params) }))
-  const marks = placed.map(g => ({ ...g, ink: stages.color[color.name].run(g, grid, color.params) }))
+  const adjust = adjustInk(pipeline.tone)
+  const palette = stages.color[color.name]
+  const marks = placed.map(g => ({ ...g, ink: adjust(palette.run(g, grid, color.params)) }))
 
   ctx.fillStyle = background
   ctx.fillRect(0, 0, width, height)

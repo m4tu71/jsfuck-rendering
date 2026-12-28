@@ -3,6 +3,7 @@ import { layouts } from './layouts'
 import { colors } from './colors'
 import { drawings } from './drawings'
 import { effects } from './effects'
+import { neutralTone, type Tone } from './tone'
 import type { Params } from './types'
 
 export const stages = {
@@ -10,7 +11,8 @@ export const stages = {
 }
 export type Stage = keyof typeof stages
 export const keys = Object.keys(stages) as Stage[]
-export type Pipeline = Record<Stage, { name: string, params: Params }>
+type Selections = Record<Stage, { name: string, params: Params }>
+export type Pipeline = Selections & { tone: Tone }
 
 export function selectAlgorithm(stage: Stage, name: string) {
   const params: Params = {}
@@ -41,5 +43,6 @@ export const presets: Record<string, Partial<Record<Stage, string>>> = {
 
 export function createPipeline(preset: string): Pipeline {
   const names = { ...defaults, ...presets[preset] }
-  return Object.fromEntries(keys.map(key => [key, selectAlgorithm(key, names[key])])) as Pipeline
+  const selections = Object.fromEntries(keys.map(key => [key, selectAlgorithm(key, names[key])])) as Selections
+  return { ...selections, tone: { ...neutralTone } }
 }

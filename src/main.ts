@@ -27,7 +27,7 @@ const views = ['A', 'B'].map((id, i) => {
     link.click()
   }
   bar.append(settings.preset, settings.description, save)
-  article.append(bar, settings.panel, canvas)
+  article.append(bar, settings.panel, settings.tone, canvas)
   document.querySelector('#views')!.append(article)
   function draw() {
     render(canvas, art, settings.pipeline, input('bg').value,

@@ -1,4 +1,5 @@
 import { keys, presets, stages, createPipeline, selectAlgorithm, type Stage } from './algorithms'
+import { neutralTone, type Tone } from './algorithms/tone'
 
 const labels: Record<Stage, string> = {
   analysis: '解析', layout: '配置・形状', color: '配色', drawing: '文字描画', effect: 'ポストエフェクト',
@@ -14,6 +15,25 @@ const descriptions: Record<string, string> = {
   '立体地形': '括弧が深いほど高い柱を立て、上面と側面に明暗をつけます。',
   '括弧の橋': '同じ行で対応する丸括弧を上側、角括弧を下側の弧で結びます。',
   '': '各段階を個別に設定中です。プリセットを選ぶと5段階の設定が戻ります。',
+}
+
+function slider(label: string, min: number, max: number, step: number, value: number,
+  unit: string, change: (value: number) => void) {
+  const control = document.createElement('label')
+  const range = document.createElement('input')
+  range.type = 'range'
+  range.min = String(min)
+  range.max = String(max)
+  range.step = String(step)
+  range.value = String(value)
+  const output = document.createElement('output')
+  output.value = range.value + unit
+  range.oninput = () => {
+    output.value = range.value + unit
+    change(range.valueAsNumber)
+  }
+  control.append(label, range, output)
+  return control
 }
 
 export function controls(id: string, initial: string, redraw: () => void) {
@@ -58,32 +78,47 @@ export function controls(id: string, initial: string, redraw: () => void) {
     }
     const { name, params } = pipeline[key]
     for (const [param, spec] of Object.entries(stages[key][name].params ?? {})) {
-      const control = document.createElement('label')
-      const range = document.createElement('input')
-      range.type = 'range'
-      range.min = String(spec.min)
-      range.max = String(spec.max)
-      range.step = String(spec.step)
-      range.value = String(params[param])
-      const output = document.createElement('output')
-      output.value = range.value
-      range.oninput = () => {
-        params[param] = range.valueAsNumber
-        output.value = range.value
+      group.append(slider(spec.label, spec.min, spec.max, spec.step, params[param], '', value => {
+        params[param] = value
         changed()
-      }
-      control.append(spec.label, range, output)
-      group.append(control)
+      }))
     }
     return group
   }
 
+  const tone = document.createElement('section')
+  tone.className = 'tone'
+  tone.setAttribute('aria-label', id + ' の色調整')
+  function toneControls() {
+    function setting(key: keyof Tone, label: string, min: number, max: number, unit: string) {
+      return slider(label, min, max, 1, pipeline.tone[key], unit, value => {
+        pipeline.tone[key] = value
+        changed()
+      })
+    }
+    const reset = document.createElement('button')
+    reset.textContent = '色調整をリセット'
+    reset.onclick = () => {
+      pipeline.tone = { ...neutralTone }
+      toneControls()
+      redraw()
+    }
+    tone.replaceChildren(
+      setting('hue', '色相', -180, 180, '°'),
+      setting('saturation', '彩度', 0, 200, '%'),
+      setting('lightness', '明るさ', -100, 100, ''),
+      reset,
+    )
+  }
+
+  toneControls()
   panel.append(...keys.map(field))
   preset.onchange = () => {
     pipeline = createPipeline(preset.value)
     panel.replaceChildren(...keys.map(field))
+    toneControls()
     describe()
     redraw()
   }
-  return { preset, description, panel, get pipeline() { return pipeline } }
+  return { preset, description, panel, tone, get pipeline() { return pipeline } }
 }
