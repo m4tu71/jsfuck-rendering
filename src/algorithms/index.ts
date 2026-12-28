@@ -1,19 +1,45 @@
-export type Glyph = {
-  char: string
-  row: number
-  column: number
-  depth: number
+import { analyses } from './analysis'
+import { layouts } from './layouts'
+import { colors } from './colors'
+import { drawings } from './drawings'
+import { effects } from './effects'
+import type { Params } from './types'
+
+export const stages = {
+  analysis: analyses, layout: layouts, color: colors, drawing: drawings, effect: effects,
 }
-export type Algorithm = (glyph: Glyph) => string
+export type Stage = keyof typeof stages
+export const keys = Object.keys(stages) as Stage[]
+export type Pipeline = Record<Stage, { name: string, params: Params }>
 
-const brackets = ['#ffcf70', '#88ccff', '#df99ed', '#7de1c1']
-const symbols = new Map(Array.from('!+()[]', (char, i) =>
-  [char, ['#ff916f','#e8d5ad','#78ebca','#96bcff','#c0a1ff','#ff97cb'][i]] as const))
+export function selectAlgorithm(stage: Stage, name: string) {
+  const params: Params = {}
+  for (const [key, spec] of Object.entries(stages[stage][name].params ?? {})) {
+    params[key] = spec.initial
+  }
+  return { name, params }
+}
 
-export const algorithms: Record<string, Algorithm> = {
-  '括弧の深さ': ({ char, depth }) =>
-    '()[]'.includes(char) ? brackets[depth % brackets.length] : '#b1c1d2',
-  '記号別': ({ char }) => symbols.get(char) ?? '#ffffff',
-  '深度グラデーション': ({ depth }) => `hsl(${165 + depth * 9} 80% 72%)`,
-  '単色': () => '#f4e8ce',
+const defaults = {
+  analysis: '括弧の深さ', layout: '等間隔', color: '括弧の深さ', drawing: '文字', effect: 'なし',
+}
+
+export const presets: Record<string, Partial<Record<Stage, string>>> = {
+  '括弧の深さ': {},
+  '記号別': { color: '記号別' },
+  '深度グラデーション': { color: '深度グラデーション' },
+  '単色': { color: '単色' },
+  '輪郭文字': { color: '輪郭文字', drawing: '輪郭文字' },
+  '波の干渉': { color: '波の干渉', layout: '波の干渉' },
+  '網点': { color: '網点', drawing: '網点' },
+  '結晶': { color: '結晶', drawing: '結晶' },
+  '信号線': { color: '信号線', drawing: '信号線' },
+  '曲線タイル': { color: '曲線タイル', drawing: '曲線タイル' },
+  '立体地形': { color: '立体地形', drawing: '立体地形' },
+  '括弧の橋': { color: '括弧の橋', drawing: '括弧の橋' },
+}
+
+export function createPipeline(preset: string): Pipeline {
+  const names = { ...defaults, ...presets[preset] }
+  return Object.fromEntries(keys.map(key => [key, selectAlgorithm(key, names[key])])) as Pipeline
 }

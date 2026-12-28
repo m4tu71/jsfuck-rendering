@@ -18,3 +18,13 @@ article { margin:24px 0 }
 canvas { width:100%; display:block; margin-top:10px; border-radius:8px }
 footer { color:#486460 }
 #error { color:#a33522 }
+.pipeline { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:12px; margin-top:12px }
+.pipeline label { gap:5px; font-size:13px; color:#486460 }
+.pipeline select { width:100%; padding:7px; color:#1c3133 }
+.pipeline label + label { margin-top:6px; font-size:12px }
+.pipeline input { flex:1; min-width:45px; width:45px }
+.pipeline output { min-width:3ch; text-align:right; font-variant-numeric:tabular-nums }
+article small { flex:1 1 260px; color:#486460; font-size:13px }
+@media (max-width: 680px) {
+  article small { order:1; flex-basis:100% }
+}

@@ -1,5 +1,6 @@
-import { algorithms } from './algorithms'
-import { parse, render } from './render'
+import { controls } from './controls'
+import { parse } from './algorithms/analysis'
+import { render } from './render'
 import { demo } from './demo'
 
 const input = (id: string) => document.querySelector<HTMLInputElement>('#' + id)!
@@ -12,10 +13,7 @@ let art = parse(demo)
 const views = ['A', 'B'].map((id, i) => {
   const article = document.createElement('article')
   const bar = document.createElement('div')
-  const select = document.createElement('select')
-  select.setAttribute('aria-label', id + ' の配色')
-  Object.keys(algorithms).forEach(name => select.add(new Option(id + ' / ' + name, name)))
-  select.selectedIndex = i
+  const settings = controls(id, i ? '記号別' : '括弧の深さ', draw)
   const canvas = document.createElement('canvas')
   canvas.width = 1500
   canvas.height = 500
@@ -24,15 +22,16 @@ const views = ['A', 'B'].map((id, i) => {
   save.onclick = () => {
     const link = document.createElement('a')
     link.href = canvas.toDataURL('image/png')
-    link.download = 'jsfuck-' + select.value + '.png'
+    link.download = 'jsfuck-' + (settings.preset.value || id + '-custom') + '.png'
     link.click()
   }
-  bar.append(select, save)
-  article.append(bar, canvas)
+  bar.append(settings.preset, settings.description, save)
+  article.append(bar, settings.panel, canvas)
   document.querySelector('#views')!.append(article)
-  const draw = () => render(canvas, art, algorithms[select.value], input('bg').value,
-    input('spacing').valueAsNumber / 100, input('leading').valueAsNumber / 100)
-  select.onchange = draw
+  function draw() {
+    render(canvas, art, settings.pipeline, input('bg').value,
+      input('spacing').valueAsNumber / 100, input('leading').valueAsNumber / 100)
+  }
   return draw
 })
 
