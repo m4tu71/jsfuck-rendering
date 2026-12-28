@@ -3,7 +3,7 @@ body { margin:0; background:#eef0ec; color:#1c3133; font:14px system-ui,sans-ser
 main { width:min(1120px,92%); margin: 32px auto }
 header,.bar,article div,label { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
 header,article div { justify-content:space-between }
-h1 { font: bold clamp(20px,4vw,30px) monospace; letter-spacing:-1px }
+h1 { margin-right:auto; font: bold clamp(20px,4vw,30px) monospace; letter-spacing:-1px }
 .bar { border-top:1px solid #bdc9c4; padding:18px 0; gap:20px }
 #info { margin-right:auto; overflow-wrap:anywhere }
 input { accent-color:#186a60; width:94px }

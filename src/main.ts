@@ -1,6 +1,7 @@
 import { controls } from './controls'
 import { parse } from './algorithms/analysis'
 import { render } from './render'
+import sample from '../samples/jsf_art.js?raw'
 import { demo } from './demo'
 
 const input = (id: string) => document.querySelector<HTMLInputElement>('#' + id)!
@@ -45,6 +46,10 @@ function update() {
   redraw()
 }
 source.oninput = update
+document.querySelector<HTMLButtonElement>('#sample')!.onclick = () => {
+  source.value = sample
+  update()
+}
 input('file').onchange = async () => {
   const file = input('file').files?.[0]
   if (!file) return
