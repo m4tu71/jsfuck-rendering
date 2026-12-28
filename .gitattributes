@@ -1,0 +1,2 @@
+# ASCII art preserves trailing spaces, blank lines and original line endings.
+samples/jsf_art.js -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol

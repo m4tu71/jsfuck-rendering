@@ -8,19 +8,40 @@
 </head>
 <body>
 <main>
-  <header><h1>JSFuck Rendering</h1><label class="button">ファイルを開く<input id="file" type="file" accept=".js,.txt"></label></header>
+  <header>
+    <h1>JSFuck Rendering</h1>
+    <button id="sample" type="button">サンプルを開く</button>
+    <label class="button">ファイルを開く<input id="file" type="file" accept=".js,.txt"></label>
+  </header>
   <div class="bar">
     <span id="info"></span>
     <label>背景 <input type="color" id="bg" value="#111821"></label>
     <label>横の間隔 <input type="range" id="spacing" min="40" max="110" value="60"></label>
     <label>行間 <input type="range" id="leading" min="80" max="160" value="110"></label>
   </div>
+  <section class="resolution" aria-label="PNG 出力設定">
+    <label>出力解像度
+      <select id="resolution">
+        <option value="1500x500">1500 × 500 px</option>
+        <option value="3000x1000">3000 × 1000 px</option>
+        <option value="6000x2000">6000 × 2000 px</option>
+        <option value="1920x1080">1920 × 1080 px</option>
+        <option value="3840x2160">3840 × 2160 px</option>
+        <option value="1080x1080">1080 × 1080 px</option>
+        <option value="">カスタム</option>
+      </select>
+    </label>
+    <label>幅 <input id="width" type="number" min="1" max="16384" required></label>
+    <span aria-hidden="true">×</span>
+    <label>高さ <input id="height" type="number" min="1" max="16384" required> px</label>
+    <output id="sizeInfo" for="width height"></output>
+  </section>
   <details><summary>入力を編集</summary>
     <textarea aria-label="描画するコード" spellcheck="false" wrap="off"></textarea>
   </details>
   <p id="error" role="alert"></p>
   <section id="views"></section>
-  <footer>1500 × 500 px ・ 入力はブラウザ内でテキストとして扱い、実行しません。</footer>
+  <footer>入力はブラウザ内でテキストとして扱い、実行しません。</footer>
 </main>
 <script type="module" src="./src/main.ts"></script>
 </body>
