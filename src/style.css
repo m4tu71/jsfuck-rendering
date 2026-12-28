@@ -15,7 +15,7 @@ input[type=color] { width:36px }
 summary { cursor:pointer }
 textarea { width:100%; height:160px; margin-top:12px; font:13px monospace }
 article { margin:24px 0 }
-canvas { width:100%; display:block; margin-top:10px; border-radius:8px }
+canvas { width:100%; max-width:var(--preview-width); display:block; margin:10px auto 0; border-radius:8px }
 footer { color:#486460 }
 #error { color:#a33522 }
 .pipeline { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:12px; margin-top:12px }
@@ -33,3 +33,10 @@ article small { flex:1 1 260px; color:#486460; font-size:13px }
 .tone input { flex:1; min-width:60px; width:60px }
 .tone output { width:5ch; text-align:right; font-variant-numeric:tabular-nums }
 .tone button { padding:5px 10px; background:transparent; font-size:12px }
+
+.resolution { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:16px }
+.resolution input { padding:8px; border:1px solid #acbfba; border-radius:6px; color:inherit; font:inherit }
+.resolution input:invalid { border-color:#a33522 }
+#sizeInfo { margin-left:auto; color:#486460; font-size:13px }
+#sizeInfo.invalid { color:#a33522 }
+button:disabled { opacity:.5; cursor:not-allowed }

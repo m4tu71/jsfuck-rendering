@@ -1,3 +1,4 @@
+import { resolutionControls, resizePreview, savePng, type Size } from './resolution'
 import { controls } from './controls'
 import { parse } from './algorithms/analysis'
 import { render } from './render'
@@ -10,27 +11,43 @@ const info = document.querySelector('#info')!
 const error = document.querySelector('#error')!
 source.value = demo
 let art = parse(demo)
+let output: Size | null = null
 
 const views = ['A', 'B'].map((id, i) => {
   const article = document.createElement('article')
   const bar = document.createElement('div')
   const settings = controls(id, i ? '記号別' : '括弧の深さ', draw)
   const canvas = document.createElement('canvas')
-  canvas.width = 1500
-  canvas.height = 500
   const save = document.createElement('button')
   save.textContent = 'PNG 保存'
-  save.onclick = () => {
-    const link = document.createElement('a')
-    link.href = canvas.toDataURL('image/png')
-    link.download = 'jsfuck-' + (settings.preset.value || id + '-custom') + '.png'
-    link.click()
+  let saving = false
+  save.onclick = async () => {
+    if (!output || saving) return
+    error.textContent = ''
+    saving = save.disabled = true
+    save.textContent = '保存中…'
+    try {
+      const name = settings.preset.value || id + '-custom'
+      await savePng(canvas, output, paint, 'jsfuck-' + name + '.png')
+    } catch {
+      error.textContent = 'PNG を保存できませんでした。解像度を下げてお試しください。'
+    } finally {
+      saving = false
+      save.disabled = !output
+      save.textContent = 'PNG 保存'
+    }
   }
   bar.append(settings.preset, settings.description, save)
   article.append(bar, settings.panel, settings.tone, canvas)
   document.querySelector('#views')!.append(article)
   function draw() {
-    render(canvas, art, settings.pipeline, input('bg').value,
+    save.disabled = saving || !output
+    if (!output) return
+    resizePreview(canvas, output)
+    paint(canvas)
+  }
+  function paint(target: HTMLCanvasElement) {
+    render(target, art, settings.pipeline, input('bg').value,
       input('spacing').valueAsNumber / 100, input('leading').valueAsNumber / 100)
   }
   return draw
@@ -62,4 +79,7 @@ input('file').onchange = async () => {
   input('file').value = ''
 }
 for (const id of ['bg', 'spacing', 'leading']) input(id).oninput = redraw
-redraw()
+resolutionControls(size => {
+  output = size
+  redraw()
+})
